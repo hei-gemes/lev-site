@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="/fuin/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070605">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="四方の封印">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>四方の封印</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Shippori+Mincho:wght@500;700&family=Zen+Antique&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 太古の装置。黒い石と錆びた金属、溝の奥の琥珀色の光。円盤→刻印窓→石のボタンの縦一列 */
+  --ink:#070605;
+  --amber:#ffae3d;
+  --amber-hot:#ffd79a;
+  --ember:#d2701c;
+  --paper:#efe4cf;
+  --dim:#8c7356;
+  --font-glyph:"Cinzel","Times New Roman",serif;
+  --font-display:"Zen Antique","Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --font-body:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --stone:url("assets/btn.webp");
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--ink);
+  color:var(--paper);
+  font-family:var(--font-body);
+  overflow:auto;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 50%,rgba(7,6,5,.35),rgba(7,6,5,0) 70%),
+    url("assets/bg.webp") center/cover no-repeat,
+    var(--ink);
+}
+.app{
+  min-height:100%;
+  max-width:520px;
+  margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(8px,1.8vh,18px);
+  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+.app,.reveal{will-change:transform}
+
+/* 円盤 */
+.compass{
+  --size:min(64vw,31vh,300px);
+  --gap:30px;
+  position:relative;
+  width:calc(var(--size) + var(--gap) * 2);
+  height:calc(var(--size) + var(--gap) * 2);
+  flex:none;
+}
+.disc{position:absolute;inset:var(--gap);border-radius:50%}
+.dial-spin,.dial{position:absolute;inset:0;width:100%;height:100%}
+.dial{display:block;border-radius:50%;animation:spin 120s linear infinite;filter:drop-shadow(0 0 16px rgba(255,140,40,.16));transition:filter .8s ease}
+.core{
+  position:absolute;left:50%;top:50%;width:14%;height:14%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,var(--amber-hot) 0%,var(--amber) 35%,rgba(210,112,28,0) 72%);
+  opacity:.35;transition:opacity .6s ease,transform .6s ease;
+}
+.beam{
+  position:absolute;width:34%;height:34%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,200,120,.55) 0%,rgba(255,150,40,.22) 40%,rgba(255,150,40,0) 70%);
+  opacity:0;transition:opacity .45s ease;pointer-events:none;
+}
+.beam[data-i="3"]{left:33%;top:-12%}
+.beam[data-i="0"]{right:-12%;top:33%}
+.beam[data-i="2"]{left:33%;bottom:-12%}
+.beam[data-i="1"]{left:-12%;top:33%}
+.beam.on{opacity:1}
+.dir{
+  position:absolute;font-family:var(--font-glyph);font-weight:700;font-size:22px;line-height:1;
+  color:#c4a57a;text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px #000;
+  transition:color .45s ease,text-shadow .45s ease;
+}
+.dir[data-i="3"]{top:2px;left:50%;transform:translateX(-50%)}
+.dir[data-i="0"]{right:4px;top:50%;transform:translateY(-50%)}
+.dir[data-i="2"]{bottom:2px;left:50%;transform:translateX(-50%)}
+.dir[data-i="1"]{left:4px;top:50%;transform:translateY(-50%)}
+.dir.on{color:var(--amber-hot);text-shadow:0 0 8px var(--amber),0 0 22px var(--ember)}
+.cracks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.crack{fill:none;stroke:#ffdcaa;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;filter:drop-shadow(0 0 4px var(--amber))}
+.compass.charging .dial-spin{animation:spinFast var(--charge,1.5s) cubic-bezier(.55,0,.9,.35) forwards}
+.compass.charging .dial{filter:brightness(1.35) drop-shadow(0 0 26px rgba(255,150,40,.6))}
+.compass.charging .core{opacity:1;transform:translate(-50%,-50%) scale(1.8)}
+.compass.broken .crack{opacity:1;animation:crack .45s ease-out forwards}
+
+/* 刻印窓 */
+.entry{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,12px);width:100%}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.slots{display:grid;grid-template-columns:repeat(4,clamp(60px,17.5vw,78px));gap:clamp(8px,2.6vw,14px)}
+.slot{
+  position:relative;aspect-ratio:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:11px solid transparent;
+  border-image:var(--stone) 66 fill / 11px stretch;
+  transition:filter .35s ease;
+}
+.slot::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);transition:background .35s ease}
+.digit{position:relative;min-width:.62em;text-align:center;font-family:var(--font-glyph);font-weight:700;font-size:clamp(28px,8.4vw,38px);line-height:1;color:var(--amber);text-shadow:0 0 8px rgba(255,150,40,.45);min-height:1em;font-variant-numeric:tabular-nums;transition:color .35s ease,text-shadow .35s ease}
+.mark{position:relative;font-family:var(--font-glyph);font-weight:600;font-size:10px;letter-spacing:.1em;color:var(--dim);line-height:1;margin-top:3px}
+.slot.reeling .digit{filter:blur(1.4px);opacity:.8;transform:translateY(-3px)}
+.slot.land .digit{animation:land .3s cubic-bezier(.3,1.6,.5,1)}
+.slot.cursor .digit::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:2px;background:var(--amber);opacity:.75;box-shadow:0 0 6px var(--amber);animation:blink 1.1s steps(2,start) infinite}
+.slot.lit{filter:drop-shadow(0 0 12px rgba(255,150,40,.7))}
+.slot.lit::before{background:radial-gradient(circle,rgba(255,170,70,.28),rgba(0,0,0,.2) 75%)}
+.slot.lit .digit{color:var(--amber-hot);text-shadow:0 0 10px var(--amber),0 0 24px var(--ember)}
+.slot.lit .mark{color:var(--amber)}
+.slots.wrong .slot{filter:drop-shadow(0 0 10px rgba(220,50,30,.75))}
+.slots.wrong .digit{color:#ff8a6a;text-shadow:0 0 10px rgba(220,50,30,.8)}
+.slots.shake{animation:shake .5s ease}
+
+/* 石のボタン */
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,330px)}
+.key{
+  font-family:var(--font-glyph);font-weight:700;font-size:25px;line-height:1;color:var(--amber);
+  text-shadow:0 0 8px rgba(255,150,40,.5),0 1px 2px #000;
+  height:clamp(50px,7.2vh,64px);
+  border:11px solid transparent;
+  border-image:var(--stone) 66 fill / 11px stretch;
+  background:none;padding:0;
+  cursor:pointer;touch-action:manipulation;
+  transition:transform .06s ease,filter .2s ease,opacity .2s ease;
+}
+.key:active{transform:translateY(2px) scale(.98);filter:brightness(1.3)}
+.key.icon{display:flex;align-items:center;justify-content:center}
+.key.icon svg{width:30px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,150,40,.6))}
+.key.go:not(:disabled){color:var(--amber-hot);filter:drop-shadow(0 0 8px rgba(255,150,40,.6))}
+.key.go:not(:disabled):active{filter:brightness(1.3) drop-shadow(0 0 12px rgba(255,150,40,.8))}
+.key:disabled{opacity:.4;cursor:default}
+.key:focus-visible,.chip:focus-visible,.next:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+.foot{width:min(100%,330px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.foot .spacer{width:52px}
+.chip{font:inherit;font-size:11px;letter-spacing:.08em;color:var(--dim);background:rgba(7,6,5,.55);border:1px solid rgba(255,174,61,.22);border-radius:999px;padding:4px 10px;cursor:pointer;touch-action:manipulation}
+.chip[aria-pressed="false"]{opacity:.6;text-decoration:line-through}
+.count{font-size:12px;letter-spacing:.14em;color:var(--dim);padding:6px 8px;cursor:default;touch-action:none;text-shadow:0 1px 2px #000}
+
+/* 解放の光と結果 */
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 30%,#fff3dc 0%,rgba(255,174,61,.85) 26%,rgba(7,6,5,0) 70%);z-index:5}
+.flash.on{animation:flash 1.2s ease-out forwards}
+.reveal{
+  position:fixed;inset:0;z-index:4;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);
+  padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));
+  text-align:center;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(255,150,40,.24) 0%,rgba(7,6,5,.9) 62%),
+    url("assets/bg.webp") center/cover no-repeat,
+    var(--ink);
+  animation:fadeIn .7s ease both;
+}
+.reveal[hidden]{display:none}
+.r-title{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(42px,12vw,66px);letter-spacing:.28em;text-indent:.28em;color:var(--amber-hot);text-shadow:0 0 18px var(--amber),0 0 40px var(--ember)}
+.r-label{margin:0;font-size:13px;letter-spacing:.3em;color:var(--dim)}
+.r-num{margin:0;display:flex;gap:.06em;font-family:var(--font-glyph);font-weight:700;font-size:clamp(66px,21vw,118px);line-height:1;font-variant-numeric:tabular-nums}
+.r-num span{color:var(--amber-hot);text-shadow:0 0 16px var(--amber),0 0 40px var(--ember);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.r-num span:nth-child(1){animation-delay:.25s}
+.r-num span:nth-child(2){animation-delay:.45s}
+.r-num span:nth-child(3){animation-delay:.65s}
+.r-num span:nth-child(4){animation-delay:.85s}
+.r-lore{margin:4px 0 0;max-width:22em;font-size:clamp(15px,4.2vw,18px);line-height:1.9;letter-spacing:.06em;color:var(--paper);text-wrap:balance;text-shadow:0 1px 3px #000;animation:fadeIn .8s ease 1.2s both}
+.r-count{margin:0;font-size:14px;letter-spacing:.24em;color:var(--amber);animation:fadeIn .8s ease 1.5s both}
+.r-count b{font-family:var(--font-glyph);font-weight:700;font-size:24px;margin:0 .15em}
+.next{margin-top:10px;font:inherit;font-size:14px;letter-spacing:.24em;text-indent:.24em;color:var(--amber);background:rgba(7,6,5,.5);border:1px solid rgba(255,174,61,.5);border-radius:999px;padding:10px 26px;cursor:pointer;touch-action:manipulation;animation:fadeIn .8s ease 1.8s both}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinFast{to{transform:rotate(-540deg)}}
+@keyframes crack{to{stroke-dashoffset:0}}
+@keyframes blink{to{opacity:0}}
+@keyframes land{0%{transform:translateY(-12px)}55%{transform:translateY(3px)}80%{transform:translateY(-1px)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes flash{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .dial,.compass.charging .dial-spin,.slots.shake,.slot.cursor .digit::after,.slot.land .digit{animation:none}
+  .r-num span,.r-lore,.r-count,.next,.reveal{animation-duration:.01s;animation-delay:0s}
+}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <div class="compass" id="compass" aria-hidden="true">
+    <div class="disc">
+      <div class="dial-spin"><img class="dial" src="assets/dial.webp" alt="" width="820" height="820" draggable="false"></div>
+      <div class="core"></div>
+      <div class="beam" data-i="3"></div>
+      <div class="beam" data-i="0"></div>
+      <div class="beam" data-i="2"></div>
+      <div class="beam" data-i="1"></div>
+      <svg class="cracks" viewBox="-160 -160 320 320">
+        <path class="crack" pathLength="1" d="M0 0 L24 -13 L41 -7 L70 -38 L97 -41 L136 -84"/>
+        <path class="crack" pathLength="1" d="M0 0 L-18 -21 L-15 -53 L-46 -84 L-57 -134"/>
+        <path class="crack" pathLength="1" d="M0 0 L-27 10 L-60 4 L-87 31 L-140 38"/>
+        <path class="crack" pathLength="1" d="M0 0 L11 29 L3 62 L34 98 L29 148"/>
+        <path class="crack" pathLength="1" d="M0 0 L32 14 L63 42 L84 38 L129 85"/>
+      </svg>
+    </div>
+    <span class="dir" data-i="3">N</span>
+    <span class="dir" data-i="0">E</span>
+    <span class="dir" data-i="2">S</span>
+    <span class="dir" data-i="1">W</span>
+  </div>
+
+  <section class="entry">
+    <p class="sr-only" id="msg" aria-live="polite">四方の玉が示す数を刻め</p>
+    <div class="slots" id="slots">
+      <div class="slot"><span class="digit"></span><span class="mark">E</span></div>
+      <div class="slot"><span class="digit"></span><span class="mark">W</span></div>
+      <div class="slot"><span class="digit"></span><span class="mark">S</span></div>
+      <div class="slot"><span class="digit"></span><span class="mark">N</span></div>
+    </div>
+  </section>
+
+  <section class="pad" id="pad" aria-label="数字盤">
+    <button type="button" class="key" id="k1" data-d="1">1</button>
+    <button type="button" class="key" id="k2" data-d="2">2</button>
+    <button type="button" class="key" id="k3" data-d="3">3</button>
+    <button type="button" class="key" id="k4" data-d="4">4</button>
+    <button type="button" class="key" id="k5" data-d="5">5</button>
+    <button type="button" class="key" id="k6" data-d="6">6</button>
+    <button type="button" class="key" id="k7" data-d="7">7</button>
+    <button type="button" class="key" id="k8" data-d="8">8</button>
+    <button type="button" class="key" id="k9" data-d="9">9</button>
+    <button type="button" class="key icon" id="kDel" aria-label="1文字消す"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11 3H29V21H11L3 12Z"/><path d="M16 8.5L23 15.5M23 8.5L16 15.5"/></svg></button>
+    <button type="button" class="key" id="k0" data-d="0">0</button>
+    <button type="button" class="key icon go" id="kGo" aria-label="解く" disabled><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 12.5L13.5 19L25.5 5"/></svg></button>
+  </section>
+
+  <footer class="foot">
+    <button type="button" class="chip" id="fsBtn" hidden>全画面</button>
+    <span class="spacer" id="fsSpacer"></span>
+    <span class="count" id="counter" title="3秒長押しで記録をリセット">解読 0組</span>
+    <button type="button" class="chip" id="soundBtn" aria-pressed="true">音あり</button>
+  </footer>
+</main>
+
+<div class="flash" id="flash"></div>
+
+<section class="reveal" id="reveal" hidden aria-live="assertive">
+  <h2 class="r-title">封印解除</h2>
+  <p class="r-label">四方の玉が示した数</p>
+  <p class="r-num" aria-label="1597"><span>1</span><span>5</span><span>9</span><span>7</span></p>
+  <p class="r-lore">慶長二年（1597年）<br>宇喜多秀家が築いた岡山城の天守が<br>完成した年。</p>
+  <p class="r-count">解読者　第<b id="rCount">1</b>組</p>
+  <button type="button" class="next" id="nextBtn">次の組へ</button>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const KEY = atob("MTU5Nw==");
+  const NOTES = [587.33, 659.25, 783.99, 880.0]; // E→W→S→N で上がっていく鐘の音
+  const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (id) => document.getElementById(id);
+  const app = $("app"), compass = $("compass"), msg = $("msg"), slotsEl = $("slots");
+  const slots = Array.from(slotsEl.children);
+  const byIndex = (sel) => Array.from(document.querySelectorAll(sel)).sort((a, b) => a.dataset.i - b.dataset.i);
+  const dirs = byIndex(".dir"), beams = byIndex(".beam");
+  const goBtn = $("kGo"), delBtn = $("kDel"), counterEl = $("counter");
+  const reveal = $("reveal"), flash = $("flash"), rCount = $("rCount"), nextBtn = $("nextBtn");
+  const soundBtn = $("soundBtn"), fsBtn = $("fsBtn");
+
+  const DEFAULT_MSG = "四方の玉が示す数を刻め";
+  const READY_MSG = "刻み終えたら「解く」を押せ";
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  let entry = "";
+  let busy = false;
+  let soundOn = store.get("shiho-sound", "1") === "1";
+  let count = parseInt(store.get("shiho-count", "0"), 10) || 0;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 400) : ms));
+
+  // ---- 音（すべてその場で合成。外部ファイルなし）----
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try { ctx = new C(); } catch (e) { return null; }
+    }
+    return ctx;
+  }
+  function ac() {
+    if (!soundOn) return null;
+    const c = getCtx(); if (!c) return null;
+    try { if (c.state === "suspended") c.resume(); } catch (e) {}
+    return c;
+  }
+
+  // ---- 効果音ファイル（効果音ラボ）。読み込めなかったときは合成音で代用 ----
+  const SFX = { disc: "assets/disc.mp3", light2: "assets/menu2.mp3", light3: "assets/menu3.mp3" };
+  const buffers = {};
+  function decode(c, data) {
+    return new Promise((res, rej) => {
+      try { const p = c.decodeAudioData(data, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); }
+    });
+  }
+  function loadSfx() {
+    const c = getCtx(); if (!c) return;
+    Object.keys(SFX).forEach(async (name) => {
+      try {
+        const r = await fetch(SFX[name]);
+        if (r.ok) buffers[name] = await decode(c, await r.arrayBuffer());
+      } catch (e) {}
+    });
+  }
+  function playSfx(name, peak = 1) {
+    const c = ac(), b = buffers[name];
+    if (!c || !b) return false;
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b; g.gain.value = peak;
+    s.connect(g); g.connect(c.destination); s.start();
+    return true;
+  }
+  function env(c, t, peak, attack, dur) {
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(c.destination);
+    return g;
+  }
+  function tick() {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime, g = env(c, t, 0.07, 0.004, 0.09), o = c.createOscillator();
+    o.type = "triangle"; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(230, t + 0.07);
+    o.connect(g); o.start(t); o.stop(t + 0.1);
+  }
+  function bell(freq, delay = 0, dur = 2.4, peak = 0.16) {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime + delay, g = env(c, t, peak, 0.008, dur);
+    [[1, 1], [2.76, 0.32], [5.4, 0.1]].forEach(([m, v]) => {
+      const o = c.createOscillator(), og = c.createGain();
+      o.type = "sine"; o.frequency.value = freq * m; og.gain.value = v;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+  function noise(c, dur) {
+    const len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = buf; return s;
+  }
+  function rumble(dur = 1.5) {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime;
+    const n = noise(c, dur), lp = c.createBiquadFilter(), g = c.createGain();
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(110, t); lp.frequency.exponentialRampToValueAtTime(900, t + dur * 0.9);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(lp); lp.connect(g); g.connect(c.destination); n.start(t); n.stop(t + dur);
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(46, t); o.frequency.linearRampToValueAtTime(72, t + dur);
+    og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.28, t + dur * 0.85); og.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function boom() {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime;
+    const n = noise(c, 0.9), lp = c.createBiquadFilter(), g = env(c, t, 0.45, 0.005, 0.9);
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(120, t + 0.8);
+    n.connect(lp); lp.connect(g); n.start(t); n.stop(t + 0.9);
+    const o = c.createOscillator(), og = env(c, t, 0.4, 0.005, 1.2);
+    o.type = "sine"; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.1);
+    o.connect(og); o.start(t); o.stop(t + 1.25);
+  }
+  // スロットのリールが回る「カカカ」
+  function reelTick() {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime, n = noise(c, 0.025), bp = c.createBiquadFilter(), g = env(c, t, 0.05, 0.001, 0.025);
+    bp.type = "bandpass"; bp.frequency.value = 3200; bp.Q.value = 3;
+    n.connect(bp); bp.connect(g); n.start(t); n.stop(t + 0.03);
+  }
+  // リールが止まる「ガコッ」
+  function clack() {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime;
+    const n = noise(c, 0.09), bp = c.createBiquadFilter(), g = env(c, t, 0.28, 0.002, 0.09);
+    bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = 1.2;
+    n.connect(bp); bp.connect(g); n.start(t); n.stop(t + 0.1);
+    const o = c.createOscillator(), og = env(c, t, 0.3, 0.003, 0.18);
+    o.type = "sine"; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.16);
+    o.connect(og); o.start(t); o.stop(t + 0.2);
+  }
+  function buzz() {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime, lp = c.createBiquadFilter(), g = c.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 560;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
+    g.gain.setValueAtTime(0.15, t + 0.34); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    lp.connect(g); g.connect(c.destination);
+    [92, 98].forEach((f) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.connect(lp); o.start(t); o.stop(t + 0.65); });
+  }
+
+  // iPhoneのマナーモードでも音が鳴るようにする（対応しているSafariのみ）
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+
+  // ---- 画面の揺れ ----
+  // from→to の強さ（px）で ms ミリ秒揺らす。rot は最大の傾き（度）
+  const shakeRafs = new WeakMap();
+  function shake(el, ms, from, to, rot = 0) {
+    if (reduced) return Promise.resolve();
+    cancelAnimationFrame(shakeRafs.get(el));
+    const peak = Math.max(from, to, 0.01);
+    return new Promise((res) => {
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / ms);
+        const a = from + (to - from) * p;
+        const x = (Math.random() * 2 - 1) * a;
+        const y = (Math.random() * 2 - 1) * a * 0.7;
+        const r = (Math.random() * 2 - 1) * rot * (a / peak);
+        el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + r.toFixed(2) + "deg)";
+        if (p < 1) { shakeRafs.set(el, requestAnimationFrame(step)); }
+        else { el.style.transform = ""; res(); }
+      };
+      shakeRafs.set(el, requestAnimationFrame(step));
+    });
+  }
+  // Androidは本体も震える（iPhoneは非対応）
+  function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+
+  // ---- 画面を消さない ----
+  let wakeLock = null, wakeWanted = false;
+  async function keepAwake() {
+    wakeWanted = true;
+    try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (wakeWanted && document.visibilityState === "visible") keepAwake(); });
+
+  // ---- 表示 ----
+  function renderCount() { counterEl.textContent = "解読 " + count + "組"; }
+  // ---- スロット風に数字が回って止まる ----
+  const spinning = new Set(), reelTimers = [];
+  function clearReel(i) {
+    clearTimeout(reelTimers[i]); spinning.delete(i);
+    slots[i].classList.remove("reeling", "land");
+  }
+  function spinSlot(i) {
+    const s = slots[i], dg = s.querySelector(".digit");
+    clearReel(i); spinning.add(i); s.classList.add("reeling");
+    let n = 0;
+    const steps = reduced ? 0 : 5;
+    const roll = () => {
+      if (n < steps) {
+        dg.textContent = String(Math.floor(Math.random() * 10));
+        reelTick(); n++;
+        reelTimers[i] = setTimeout(roll, 38);
+        return;
+      }
+      spinning.delete(i);
+      s.classList.remove("reeling");
+      dg.textContent = entry[i] || "";
+      void s.offsetWidth; s.classList.add("land");
+      clack(); vibrate(30);
+      shake(app, 300, 6, 0, 0.7);
+    };
+    roll();
+  }
+
+  function render() {
+    slots.forEach((s, i) => {
+      if (!spinning.has(i)) s.querySelector(".digit").textContent = entry[i] || "";
+      s.classList.toggle("cursor", !busy && i === entry.length);
+    });
+    goBtn.disabled = busy || entry.length !== 4;
+    delBtn.disabled = busy || entry.length === 0;
+    document.querySelectorAll(".key[data-d]").forEach((b) => { b.disabled = busy || entry.length >= 4; });
+    if (!busy) { msg.classList.remove("bad"); msg.textContent = entry.length === 4 ? READY_MSG : DEFAULT_MSG; }
+  }
+
+  function press(d) {
+    if (busy || entry.length >= 4) return;
+    keepAwake();
+    const i = entry.length;
+    entry += d; render();
+    spinSlot(i);
+  }
+  function del() {
+    if (busy || !entry.length) return;
+    tick(); clearReel(entry.length - 1);
+    entry = entry.slice(0, -1); render();
+  }
+  async function submit() {
+    if (busy || entry.length !== 4) return;
+    keepAwake();
+    busy = true; render();
+    if (spinning.size) await sleep(260); // 最後の数字が止まるのを待つ
+    slots.forEach((s) => s.classList.remove("land"));
+    if (entry === KEY) unlock(); else fail();
+  }
+
+  async function fail() {
+    busy = true; render();
+    buzz();
+    msg.classList.add("bad"); msg.textContent = "……封印は、まだ解けない";
+    slotsEl.classList.add("wrong", "shake");
+    await sleep(1300);
+    slotsEl.classList.remove("wrong", "shake");
+    entry = ""; busy = false; render();
+  }
+
+  async function unlock() {
+    busy = true; render();
+    msg.textContent = "四方の門が開いていく";
+    await sleep(350);
+    // 1. E→W→S→N が灯るたびにゴンと揺れる
+    for (let i = 0; i < 4; i++) {
+      slots[i].classList.add("lit");
+      dirs[i].classList.add("on");
+      beams[i].classList.add("on");
+      // 「メニューを開く2」と「3」を交互に（E=2, W=3, S=2, N=3）
+      if (!playSfx(i % 2 === 0 ? "light2" : "light3")) bell(NOTES[i]);
+      vibrate(25);
+      shake(app, 200, 4, 0);
+      await sleep(680);
+    }
+    await sleep(250);
+    // 2. 地鳴りがだんだん強くなる
+    // 円盤が回る時間は、効果音の長さに合わせる
+    const chargeMs = buffers.disc ? Math.round(Math.min(3, Math.max(1, buffers.disc.duration)) * 1000) : 1450;
+    compass.style.setProperty("--charge", chargeMs + "ms");
+    compass.classList.add("charging");
+    if (!playSfx("disc")) rumble(chargeMs / 1000);
+    vibrate([40, 60, 60, 50, 90, 40, 140]);
+    shake(app, chargeMs, 1, 8, 0.5);
+    await sleep(chargeMs);
+    // 3. 円盤が割れて大きく揺れる
+    compass.classList.add("broken");
+    boom(); vibrate(320);
+    shake(app, 520, 16, 0, 1.8);
+    await sleep(420);
+    flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on");
+    count += 1; store.set("shiho-count", String(count)); renderCount();
+    rCount.textContent = count;
+    await sleep(160);
+    reveal.hidden = false;
+    shake(reveal, 450, 7, 0, 0.6);
+    bell(587.33, 0.1, 3.6, 0.12); bell(880, 0.22, 3.6, 0.1); bell(1174.66, 0.34, 3.8, 0.08);
+    nextBtn.focus({ preventScroll: true });
+  }
+
+  function resetRound() {
+    reveal.hidden = true;
+    flash.classList.remove("on");
+    compass.classList.remove("charging", "broken");
+    [app, reveal].forEach((el) => { cancelAnimationFrame(shakeRafs.get(el)); el.style.transform = ""; });
+    slots.forEach((s) => s.classList.remove("lit"));
+    dirs.forEach((d) => d.classList.remove("on"));
+    beams.forEach((b) => b.classList.remove("on"));
+    entry = ""; busy = false; render();
+  }
+
+  // ---- 操作 ----
+  document.querySelectorAll(".key[data-d]").forEach((b) => b.addEventListener("click", () => press(b.dataset.d)));
+  delBtn.addEventListener("click", del);
+  goBtn.addEventListener("click", submit);
+  nextBtn.addEventListener("click", () => { tick(); resetRound(); });
+
+  document.addEventListener("keydown", (e) => {
+    if (!reveal.hidden) { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); resetRound(); } return; }
+    if (/^[0-9]$/.test(e.key)) { press(e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); del(); }
+    else if (e.key === "Enter") { e.preventDefault(); submit(); }
+  });
+
+  function syncSound() {
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundBtn.textContent = soundOn ? "音あり" : "音なし";
+  }
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn; store.set("shiho-sound", soundOn ? "1" : "0"); syncSound();
+    if (soundOn) tick();
+  });
+
+  if (document.fullscreenEnabled) {
+    fsBtn.hidden = false;
+    $("fsSpacer").hidden = true;
+    fsBtn.addEventListener("click", () => {
+      try {
+        const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    });
+  }
+
+  // 解読数の記録は、下の「解読 ◯組」を3秒長押しでリセット（スタッフ用）
+  let holdTimer = null;
+  const cancelHold = () => { clearTimeout(holdTimer); holdTimer = null; };
+  counterEl.addEventListener("pointerdown", () => {
+    cancelHold();
+    holdTimer = setTimeout(() => {
+      count = 0; store.set("shiho-count", "0");
+      counterEl.textContent = "記録をリセットしました";
+      setTimeout(renderCount, 1600);
+    }, 3000);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => counterEl.addEventListener(ev, cancelHold));
+  counterEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  syncSound(); renderCount(); render(); loadSfx();
+})();
+</script>
+</body>
+</html>
