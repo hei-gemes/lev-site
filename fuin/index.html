@@ -149,8 +149,65 @@ body::before{
 .key:disabled{opacity:.4;cursor:default}
 .key:focus-visible,.chip:focus-visible,.next:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 
-.foot{width:min(100%,330px);display:flex;align-items:center;justify-content:space-between;gap:8px}
-.foot .spacer{width:52px}
+.foot{width:min(100%,330px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.foot .count{justify-self:start}
+.foot .chips{justify-self:end;display:flex;gap:6px}
+.help{
+  width:46px;height:46px;padding:0;
+  border:9px solid transparent;border-image:var(--stone) 66 fill / 9px stretch;background:none;
+  font-family:var(--font-glyph);font-weight:700;font-size:20px;line-height:1;color:var(--amber);
+  text-shadow:0 0 8px rgba(255,150,40,.6),0 1px 2px #000;
+  cursor:pointer;touch-action:manipulation;transition:transform .06s ease,filter .2s ease,opacity .2s ease;
+}
+.help:active{transform:translateY(1px);filter:brightness(1.3)}
+.help:disabled{opacity:.4;cursor:default}
+.help:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+/* ヒント（参加者に画面を見せる） */
+.hints{
+  position:fixed;inset:0;z-index:6;
+  display:flex;flex-direction:column;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 45%,rgba(7,6,5,.72),rgba(7,6,5,.9) 75%),
+    url("assets/bg.webp") center/cover no-repeat,
+    var(--ink);
+  animation:fadeIn .3s ease both;
+}
+.hints[hidden]{display:none}
+.h-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:min(100%,420px);margin:0 auto}
+.h-title{margin:0;text-align:center;font-family:var(--font-display);font-weight:400;font-size:26px;letter-spacing:.32em;text-indent:.32em;color:var(--amber-hot);text-shadow:0 0 14px var(--amber),0 0 30px var(--ember)}
+.h-round{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(7,6,5,.6);border:1px solid rgba(255,174,61,.35);border-radius:50%;color:var(--amber);cursor:pointer;touch-action:manipulation}
+.h-round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.h-round[hidden]{display:flex;visibility:hidden}
+.h-round:focus-visible,.h-item:focus-visible,.h-level:focus-visible,.h-btn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.h-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:min(100%,420px);margin:0 auto;padding:14px 0 6px;overflow:auto}
+.h-q{margin:0;font-size:17px;letter-spacing:.12em;text-align:center;color:var(--paper);text-shadow:0 1px 3px #000}
+.h-sel{margin:0;font-size:13px;letter-spacing:.18em;color:var(--amber);text-align:center}
+.h-list{display:grid;gap:8px;width:100%}
+.h-item{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;
+  border:12px solid transparent;border-image:var(--stone) 66 fill / 12px stretch;background:none;
+  padding:2px 8px;cursor:pointer;touch-action:manipulation;
+  font-family:var(--font-body);font-weight:700;font-size:17px;letter-spacing:.06em;color:var(--amber-hot);text-shadow:0 1px 2px #000;
+}
+.h-item small{font-weight:500;font-size:12px;letter-spacing:.04em;color:#c4a57a}
+.h-item:active,.h-level:active{filter:brightness(1.3)}
+.h-levels{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:min(100%,300px)}
+.h-level{
+  aspect-ratio:1/1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:12px solid transparent;border-image:var(--stone) 66 fill / 12px stretch;background:none;padding:0;
+  cursor:pointer;touch-action:manipulation;
+}
+.h-level b{font-family:var(--font-display);font-weight:400;font-size:44px;line-height:1;color:var(--amber-hot);text-shadow:0 0 12px var(--amber),0 0 26px var(--ember)}
+.h-level span{font-family:var(--font-body);font-size:12px;letter-spacing:.06em;color:var(--paper);opacity:.9}
+.h-card{position:relative;width:100%;border:14px solid transparent;border-image:var(--stone) 66 fill / 14px stretch;padding:16px 12px 18px}
+.h-card::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.h-badge{position:relative;display:inline-block;margin-bottom:10px;font-family:var(--font-display);font-size:15px;letter-spacing:.2em;color:var(--amber-hot);text-shadow:0 0 10px var(--amber)}
+.h-text{position:relative;margin:0;font-size:clamp(18px,5.2vw,22px);line-height:1.85;letter-spacing:.04em;color:var(--paper);text-shadow:0 1px 3px #000;text-wrap:pretty}
+.h-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.h-btn{font:inherit;font-size:14px;letter-spacing:.14em;color:var(--amber);background:rgba(7,6,5,.6);border:1px solid rgba(255,174,61,.5);border-radius:999px;padding:11px 20px;cursor:pointer;touch-action:manipulation}
+.h-btn.main{color:var(--ink);background:var(--amber);border-color:var(--amber);font-weight:700}
 .chip{font:inherit;font-size:11px;letter-spacing:.08em;color:var(--dim);background:rgba(7,6,5,.55);border:1px solid rgba(255,174,61,.22);border-radius:999px;padding:4px 10px;cursor:pointer;touch-action:manipulation}
 .chip[aria-pressed="false"]{opacity:.6;text-decoration:line-through}
 .count{font-size:12px;letter-spacing:.14em;color:var(--dim);padding:6px 8px;cursor:default;touch-action:none;text-shadow:0 1px 2px #000}
@@ -249,10 +306,12 @@ body::before{
   </section>
 
   <footer class="foot">
-    <button type="button" class="chip" id="fsBtn" hidden>全画面</button>
-    <span class="spacer" id="fsSpacer"></span>
     <span class="count" id="counter" title="3秒長押しで記録をリセット">解読 0組</span>
-    <button type="button" class="chip" id="soundBtn" aria-pressed="true">音あり</button>
+    <button type="button" class="help" id="helpBtn" aria-label="ヒントを見る">?</button>
+    <div class="chips">
+      <button type="button" class="chip" id="fsBtn" hidden>全画面</button>
+      <button type="button" class="chip" id="soundBtn" aria-pressed="true">音あり</button>
+    </div>
   </footer>
 </main>
 
@@ -265,6 +324,15 @@ body::before{
   <p class="r-lore">慶長二年（1597年）<br>宇喜多秀家が築いた岡山城の天守が<br>完成した年。</p>
   <p class="r-count">解読者　第<b id="rCount">1</b>組</p>
   <button type="button" class="next" id="nextBtn">次の組へ</button>
+</section>
+
+<section class="hints" id="hints" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle">
+  <div class="h-top">
+    <button type="button" class="h-round" id="hBack" aria-label="戻る"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10L12.5 16"/></svg></button>
+    <h2 class="h-title" id="hTitle">ヒント</h2>
+    <button type="button" class="h-round" id="hClose" aria-label="ヒントを閉じる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5L15 15M15 5L5 15"/></svg></button>
+  </div>
+  <div class="h-body" id="hBody"></div>
 </section>
 
 <script>
@@ -489,6 +557,7 @@ body::before{
       s.classList.toggle("cursor", !busy && i === entry.length);
     });
     goBtn.disabled = busy || entry.length !== 4;
+    helpBtn.disabled = busy;
     delBtn.disabled = busy || entry.length === 0;
     document.querySelectorAll(".key[data-d]").forEach((b) => { b.disabled = busy || entry.length >= 4; });
     if (!busy) { msg.classList.remove("bad"); msg.textContent = entry.length === 4 ? READY_MSG : DEFAULT_MSG; }
@@ -582,7 +651,97 @@ body::before{
   goBtn.addEventListener("click", submit);
   nextBtn.addEventListener("click", () => { tick(); resetRound(); });
 
+  // ---- ヒント（スタッフが「？」を押して、参加者に画面を見せる）----
+  const HINTS = [
+    { name: "メゾン・ラムダ", sub: "アパートの呪われた部屋",
+      s: "洗濯物の枚数に注目してみよう。",
+      l: "洗濯物を干している部屋の人を調べてみよう。“頭”を使えば答えはだせるはず。" },
+    { name: "いわくつきの物件", sub: "旧・灯透邸（あかすてい）",
+      s: "この家を真上から見たと想像してみてください。",
+      l: "床が消えて真上から見たときに、何かに見えませんか？" },
+    { name: "最後の祠", sub: "羅夢田町の怪事件",
+      s: "新聞記事に出てくる祠を、地図で探して印をつけてみよう。",
+      l: "日付順に祠を線で結べば、あるマークに見えませんか？" }
+  ];
+  const LEVELS = [
+    { key: "s", label: "小", cap: "考えるきっかけ" },
+    { key: "l", label: "大", cap: "もうひと押し" }
+  ];
+  const hintsEl = $("hints"), hBody = $("hBody"), hBack = $("hBack"), hClose = $("hClose"), helpBtn = $("helpBtn");
+  let hView = "list", hPuzzle = 0, hLevel = 0;
+
+  function make(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function button(cls, onClick) {
+    const b = make("button", cls); b.type = "button";
+    b.addEventListener("click", () => { tick(); onClick(); });
+    return b;
+  }
+  function renderHints() {
+    hBody.textContent = "";
+    hBack.hidden = hView === "list";
+    if (hView === "list") {
+      hBody.appendChild(make("p", "h-q", "どの謎のヒントが欲しい？"));
+      const list = make("div", "h-list");
+      HINTS.forEach((h, i) => {
+        const b = button("h-item", () => { hPuzzle = i; hView = "level"; renderHints(); });
+        b.appendChild(document.createTextNode(h.name));
+        b.appendChild(make("small", "", h.sub));
+        list.appendChild(b);
+      });
+      hBody.appendChild(list);
+    } else if (hView === "level") {
+      hBody.appendChild(make("p", "h-sel", HINTS[hPuzzle].name));
+      hBody.appendChild(make("p", "h-q", "どのくらいのヒントが欲しい？"));
+      const row = make("div", "h-levels");
+      LEVELS.forEach((lv, i) => {
+        const b = button("h-level", () => { hLevel = i; hView = "hint"; renderHints(); });
+        b.appendChild(make("b", "", lv.label));
+        b.appendChild(make("span", "", lv.cap));
+        b.setAttribute("aria-label", lv.label + "ヒント（" + lv.cap + "）");
+        row.appendChild(b);
+      });
+      hBody.appendChild(row);
+    } else {
+      const h = HINTS[hPuzzle], lv = LEVELS[hLevel];
+      hBody.appendChild(make("p", "h-sel", h.name));
+      const card = make("div", "h-card");
+      card.appendChild(make("span", "h-badge", lv.label + "ヒント"));
+      card.appendChild(make("p", "h-text", h[lv.key]));
+      hBody.appendChild(card);
+      const acts = make("div", "h-actions");
+      if (hLevel < LEVELS.length - 1) {
+        const up = button("h-btn", () => { hLevel += 1; renderHints(); });
+        up.textContent = LEVELS[hLevel + 1].label + "ヒントも見る";
+        acts.appendChild(up);
+      }
+      const done = button("h-btn main", closeHints);
+      done.textContent = "閉じる";
+      acts.appendChild(done);
+      hBody.appendChild(acts);
+    }
+    hBody.scrollTop = 0;
+  }
+  function openHints() {
+    if (busy) return;
+    tick(); hView = "list"; renderHints();
+    hintsEl.hidden = false;
+    hClose.focus({ preventScroll: true });
+  }
+  function closeHints() {
+    hintsEl.hidden = true;
+    helpBtn.focus({ preventScroll: true });
+  }
+  helpBtn.addEventListener("click", openHints);
+  hClose.addEventListener("click", () => { tick(); closeHints(); });
+  hBack.addEventListener("click", () => { tick(); hView = hView === "hint" ? "level" : "list"; renderHints(); });
+
   document.addEventListener("keydown", (e) => {
+    if (!hintsEl.hidden) { if (e.key === "Escape") { e.preventDefault(); closeHints(); } return; }
     if (!reveal.hidden) { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); resetRound(); } return; }
     if (/^[0-9]$/.test(e.key)) { press(e.key); }
     else if (e.key === "Backspace") { e.preventDefault(); del(); }
@@ -600,7 +759,6 @@ body::before{
 
   if (document.fullscreenEnabled) {
     fsBtn.hidden = false;
-    $("fsSpacer").hidden = true;
     fsBtn.addEventListener("click", () => {
       try {
         const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
